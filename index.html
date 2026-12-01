@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open-Source Film Gallery</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 30px;
+    }
+    .movie-card {
+      background-color: #1e1e1e;
+      border-radius: 8px;
+      padding: 15px;
+      width: 560px;
+      max-width: 100%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+    iframe {
+      width: 100%;
+      height: 315px;
+      border: none;
+      border-radius: 4px;
+    }
+    .btn-group {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn {
+      background-color: #2563eb;
+      color: white;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .btn:hover {
+      background-color: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Open-Source Film Gallery</h1>
+  <p>Watch, download, and share free open-source movies.</p>
+
+  <div class="gallery" id="movie-gallery"></div>
+
+  <script>
+    // ==========================================
+    // ADD YOUR 12 MOVIES RIGHT HERE:
+    // ==========================================
+    const movies = [
+      {
+        title: "Spooder-Man: Brand Novel days",
+        description: "Spooder Man Is Becoming the superest man.",
+        driveLink: "https://drive.google.com/file/d/1Wk36bdum14eUeKVF8R2jxZxqZmJjFRlE/view?usp=sharing"
+      },
+      {
+        title: "Avoongers LastGame",
+        description: "Avoongers one last game before thoonos arrives.",
+        driveLink: "https://drive.google.com/file/d/1ldJlQnqHAlfacwbWcOhB6YRNYmQv-FDK/view?usp=sharing"
+      },
+      {
+        title: "Apollo 13 But Bad and stuff",
+        description: "space movie but bad.",
+        driveLink: "https://drive.google.com/file/d/1ERqj_r88k_q-pBsF9a0wY9vwDrTagXoO/view?usp=sharing"
+      },
+      {
+        title: "Pooject Mary Haill ",
+        description: "Movie 4 description.",
+        driveLink: "https://drive.google.com/file/d/1f2Gh8X6_U_hrQYYFwSB04dLo6MmxP2z3/view?usp=sharing"
+      },
+      {
+        title: "Movie 5 Title",
+        description: "Movie 5 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      },
+      {
+        title: "Movie 6 Title",
+        description: "Movie 6 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      },
+      {
+        title: "Movie 7 Title",
+        description: "Movie 7 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      },
+      {
+        title: "Movie 8 Title",
+        description: "Movie 8 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      },
+      {
+        title: "Movie 9 Title",
+        description: "Movie 9 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      },
+      {
+        title: "Movie 10 Title",
+        description: "Movie 10 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      },
+      {
+        title: "Movie 11 Title",
+        description: "Movie 11 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      },
+      {
+        title: "Movie 12 Title",
+        description: "Movie 12 description.",
+        driveLink: "PASTE_FULL_DRIVE_LINK_HERE"
+      }
+    ];
+
+    // ==========================================
+    // DO NOT EDIT ANYTHING BELOW THIS LINE
+    // ==========================================
+    const gallery = document.getElementById("movie-gallery");
+
+    movies.forEach(movie => {
+      const match = movie.driveLink.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      const fileId = match ? match[1] : "";
+
+      const card = document.createElement("div");
+      card.className = "movie-card";
+
+      if (fileId) {
+        card.innerHTML = `
+          <h2>${movie.title}</h2>
+          <iframe src="https://google.com{fileId}/preview" allow="autoplay" allowfullscreen></iframe>
+          <p>${movie.description}</p>
+          <div class="btn-group">
+            <a class="btn" href="https://google.com{fileId}" target="_blank">Download Movie</a>
+            <a class="btn" href="${movie.driveLink}" target="_blank">Share Link</a>
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          <h2>${movie.title}</h2>
+          <p>${movie.description}</p>
+          <p style="color: #9ca3af;">(Paste a valid Google Drive link in the script to load this video)</p>
+        `;
+      }
+
+      gallery.appendChild(card);
+    });
+  </script>
+
+</body>
+</html>
