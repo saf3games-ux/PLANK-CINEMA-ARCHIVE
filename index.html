@@ -563,6 +563,21 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 .game-controls .close-btn { padding: 10px 14px; }
 .game-poster-fallback { color: #ddd; font-size: 28px; font-weight: bold; letter-spacing: 2px; text-align: center; padding: 15px; }
 @media (max-width: 600px) { .game-controls .close-btn { padding: 8px; font-size: 12px; } }
+
+/* Games only: keep the entire thumbnail visible, without cropping. */
+#game-gallery { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 20px; }
+#game-gallery .poster { aspect-ratio: 4 / 3; background: #15151c; }
+#game-gallery .poster img { object-fit: contain; }
+#game-gallery .movie-card:hover .poster img { transform: none; }
+#game-gallery .poster::after { display: none; }
+#game-gallery .movie-info { padding: 16px; }
+#game-gallery .movie-info h2 { font-size: 18px; }
+.game-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 22px; }
+.game-tools input, .game-tools select { background: #1b1b25; color: white; border: 1px solid #41414b; border-radius: 8px; padding: 10px 12px; font: inherit; max-width: 100%; }
+.game-tools input { flex: 1 1 180px; min-width: 0; }
+#game-count { color: #bcbcc9; font-size: 13px; }
+#game-no-results { color: #bcbcc9; }
+
 </style>
 </head>
 
@@ -625,7 +640,17 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 <div id="games-panel" role="tabpanel" aria-labelledby="games-tab" hidden>
   <main class="container">
     <h2 class="section-title">Games</h2>
+    <div class="game-tools">
+      <input id="game-search" type="search" placeholder="Search games" aria-label="Search games">
+      <select id="game-category" aria-label="Game category">
+        <option value="">All games</option>
+        <option>HORROR</option><option>ARCADE</option><option>PLATFORMER</option>
+        <option>RACING</option><option>SPORTS</option><option>PUZZLE</option>
+      </select>
+      <span id="game-count" aria-live="polite"></span>
+    </div>
     <div class="gallery" id="game-gallery"></div>
+    <p id="game-no-results" hidden>No games found.</p>
   </main>
 </div>
 
@@ -990,125 +1015,264 @@ const movies = [
 // ADD OR EDIT YOUR GAMES HERE
 // Unused slots stay hidden until an HTTPS embed URL is added.
 // =============================================
+// Gameflare public embed URLs and matching provider thumbnails.
+// For future games, paste the game embed URL and image address in an empty slot.
 const games = [
   {
-    title: "Granny",
-    description: "Escape the house before Granny catches you.",
-    embedLink: "https://www.gameflare.com/embed/granny/",
-    // Paste the Granny thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "horror",
-    genre: "HORROR • SURVIVAL"
+    "title": "Granny",
+    "description": "Escape the house before Granny catches you.",
+    "embedLink": "https://www.gameflare.com/embed/granny/",
+    "image": "https://data.gameflare.com/games/10467/nvi21wPoJ0WvIa-220-165.jpg",
+    "theme": "horror",
+    "genre": "HORROR"
   },
   {
-    title: "Game 2",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Granny 4",
+    "description": "Find keys and escape the mansion.",
+    "embedLink": "https://www.gameflare.com/embed/granny-4/",
+    "image": "https://data.gameflare.com/games/11209/S7msWhXol2tBmt-220-165.jpg",
+    "theme": "horror",
+    "genre": "HORROR"
   },
   {
-    title: "Game 3",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Doors Online",
+    "description": "Explore the hotel and survive its mysterious rooms.",
+    "embedLink": "https://www.gameflare.com/embed/doors-online/",
+    "image": "https://data.gameflare.com/games/10667/yit7Lt7wPGGVz8-220-165.jpg",
+    "theme": "horror",
+    "genre": "HORROR"
   },
   {
-    title: "Game 4",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Slope",
+    "description": "Keep the ball on the track as it speeds up.",
+    "embedLink": "https://www.gameflare.com/embed/slope/",
+    "image": "https://data.gameflare.com/games/5647/tz5XQYNI6qfku1-220-165.jpg",
+    "theme": "mary",
+    "genre": "ARCADE"
   },
   {
-    title: "Game 5",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Slope Ball",
+    "description": "Guide a rolling ball across platforms.",
+    "embedLink": "https://www.gameflare.com/embed/slope-ball/",
+    "image": "https://data.gameflare.com/games/8898/7cn1HCgWgKG26d-220-165.jpg",
+    "theme": "mary",
+    "genre": "ARCADE"
   },
   {
-    title: "Game 6",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Slope Snowball",
+    "description": "Roll down a snowy course and dodge obstacles.",
+    "embedLink": "https://www.gameflare.com/embed/slope-snowball/",
+    "image": "https://data.gameflare.com/games/10521/aCZeC5OANwGnD9-220-165.jpg",
+    "theme": "mary",
+    "genre": "ARCADE"
   },
   {
-    title: "Game 7",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Tunnel Rush",
+    "description": "Dodge obstacles in a fast-moving color tunnel.",
+    "embedLink": "https://www.gameflare.com/embed/tunnel-rush/",
+    "image": "https://data.gameflare.com/games/8427/hgBgJAPsd8lgBA-220-165.jpg",
+    "theme": "mary",
+    "genre": "ARCADE"
   },
   {
-    title: "Game 8",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Geometry Game",
+    "description": "A Geometry Dash-inspired rhythm platformer.",
+    "embedLink": "https://www.gameflare.com/embed/geometry-dash/",
+    "image": "https://data.gameflare.com/games/7341/uhK4GCvj3S7mye-220-165.jpg",
+    "theme": "avengers",
+    "genre": "PLATFORMER"
   },
   {
-    title: "Game 9",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Boxel Rebound",
+    "description": "Time your jumps across tricky courses.",
+    "embedLink": "https://www.gameflare.com/embed/boxel-rebound/",
+    "image": "https://data.gameflare.com/games/11324/vSsYBfuLglJPQZ-220-165.jpg",
+    "theme": "avengers",
+    "genre": "PLATFORMER"
   },
   {
-    title: "Game 10",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Vex 7",
+    "description": "Run and jump through challenging obstacle courses.",
+    "embedLink": "https://www.gameflare.com/embed/vex-7/",
+    "image": "https://data.gameflare.com/games/9882/qm8PAugpvDRBl2-220-165.jpg",
+    "theme": "avengers",
+    "genre": "PLATFORMER"
   },
   {
-    title: "Game 11",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Moto X3M",
+    "description": "Complete motorcycle stunt courses.",
+    "embedLink": "https://www.gameflare.com/embed/moto-x3m/",
+    "image": "https://data.gameflare.com/games/6238/frGk7uNVKxGtKD-220-165.jpeg",
+    "theme": "orange",
+    "genre": "RACING"
   },
   {
-    title: "Game 12",
-    description: "",
-    // Paste the game embed URL (not the regular game page).
-    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
-    // Paste the thumbnail image address here.
-    image: "PASTE_IMAGE_ADDRESS_HERE",
-    theme: "default",
-    genre: "GAME"
+    "title": "Moto X3M Winter",
+    "description": "Race through winter stunt courses.",
+    "embedLink": "https://www.gameflare.com/embed/moto-x3m-4-winter/",
+    "image": "https://data.gameflare.com/games/8231/8oQcDVEHU3ZF98-220-165.jpg",
+    "theme": "orange",
+    "genre": "RACING"
+  },
+  {
+    "title": "Moto X3M Pool Party",
+    "description": "Take on bike stunts at the pool.",
+    "embedLink": "https://www.gameflare.com/embed/moto-x3m-pool-party/",
+    "image": "https://data.gameflare.com/games/8940/yOcIcVe9Q6i0wj-220-165.jpg",
+    "theme": "orange",
+    "genre": "RACING"
+  },
+  {
+    "title": "Moto X3M Spooky Land",
+    "description": "Ride through Halloween-themed tracks.",
+    "embedLink": "https://www.gameflare.com/embed/moto-x3m-spooky-land/",
+    "image": "https://data.gameflare.com/games/9193/nlNTv6twx1JQun-220-165.jpg",
+    "theme": "orange",
+    "genre": "RACING"
+  },
+  {
+    "title": "Basketball Stars 2D",
+    "description": "Play basketball against the computer or a friend.",
+    "embedLink": "https://www.gameflare.com/embed/basketball-stars-2d/",
+    "image": "https://data.gameflare.com/games/9052/Fu1MRlJQL63Zlz-220-165.jpg",
+    "theme": "space",
+    "genre": "SPORTS"
+  },
+  {
+    "title": "Basketball Stars 2026",
+    "description": "Compete in arcade basketball matches.",
+    "embedLink": "https://www.gameflare.com/embed/basketball-stars-2026/",
+    "image": "https://data.gameflare.com/games/11155/cqel4JnejMRFNj-220-165.jpg",
+    "theme": "space",
+    "genre": "SPORTS"
+  },
+  {
+    "title": "Basket Random",
+    "description": "One-button basketball with unpredictable physics.",
+    "embedLink": "https://www.gameflare.com/embed/basket-random/",
+    "image": "https://data.gameflare.com/games/9471/DJZDyolvm7RyVs-220-165.jpg",
+    "theme": "space",
+    "genre": "SPORTS"
+  },
+  {
+    "title": "Soccer Cars",
+    "description": "Score goals using cars.",
+    "embedLink": "https://www.gameflare.com/embed/soccer-cars/",
+    "image": "https://data.gameflare.com/games/7654/miSEDBDjyw3qml-220-165.jpg",
+    "theme": "space",
+    "genre": "SPORTS"
+  },
+  {
+    "title": "Fireboy and Watergirl 1",
+    "description": "Solve the puzzles in the Forest Temple.",
+    "embedLink": "https://www.gameflare.com/embed/fireboy-and-watergirl-forest-temple/",
+    "image": "https://data.gameflare.com/games/8497/vj9OiVEvVDh0vC-220-165.jpg",
+    "theme": "gold",
+    "genre": "PUZZLE"
+  },
+  {
+    "title": "Fireboy and Watergirl 3",
+    "description": "Navigate icy platforms together.",
+    "embedLink": "https://www.gameflare.com/embed/fireboy-and-watergirl-3-ice-temple/",
+    "image": "https://data.gameflare.com/games/2505/Rhf108I10eNNy1-220-165.jpg",
+    "theme": "gold",
+    "genre": "PUZZLE"
+  },
+  {
+    "title": "City Blocks",
+    "description": "Merge buildings and grow your city.",
+    "embedLink": "https://www.gameflare.com/embed/city-blocks/",
+    "image": "https://data.gameflare.com/games/9726/ezvbjrBuzW0jG8-220-165.jpg",
+    "theme": "gold",
+    "genre": "PUZZLE"
+  },
+  {
+    "title": "Future Game 1",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 2",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 3",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 4",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 5",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 6",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 7",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 8",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 9",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 10",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
+  },
+  {
+    "title": "Future Game 11",
+    "description": "",
+    "embedLink": "PASTE_GAME_EMBED_LINK_HERE",
+    "image": "PASTE_IMAGE_ADDRESS_HERE",
+    "theme": "default",
+    "genre": "GAME"
   }
 ];
 
@@ -1582,8 +1746,41 @@ games.forEach(game => {
   button.addEventListener("click", () => openGame(game, button));
   info.append(genre, title, description, button);
   card.append(poster, info);
+  card.dataset.search = `${game.title} ${game.description || ""}`.toLowerCase();
+  card.dataset.category = game.genre || "GAME";
   gameGallery.appendChild(card);
 });
+
+// Game-only search and category filters.
+const gameSearch = document.getElementById("game-search");
+const gameCategory = document.getElementById("game-category");
+const gameCount = document.getElementById("game-count");
+const gameNoResults = document.getElementById("game-no-results");
+function filterGames() {
+  const query = gameSearch.value.trim().toLowerCase();
+  const category = gameCategory.value;
+  let visible = 0;
+  for (const card of gameGallery.children) {
+    const match = card.dataset.search.includes(query) && (!category || card.dataset.category === category);
+    card.hidden = !match;
+    if (match) visible++;
+  }
+  gameCount.textContent = `${visible} games`;
+  gameNoResults.hidden = visible !== 0;
+}
+// Include any new categories when future game slots are filled.
+for (const category of new Set(Array.from(gameGallery.children, card => card.dataset.category))) {
+  if (!Array.from(gameCategory.options).some(option => option.value === category)) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    gameCategory.appendChild(option);
+  }
+}
+gameSearch.addEventListener("input", filterGames);
+gameCategory.addEventListener("change", filterGames);
+filterGames();
+
 </script>
 
 </body>
