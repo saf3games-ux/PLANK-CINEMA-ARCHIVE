@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -553,6 +552,17 @@ footer strong {
 
 }
 
+/* Games navigation and player */
+header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.site-nav { display: flex; gap: 8px; }
+.nav-btn { font: inherit; font-weight: bold; color: #bcbcc9; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 10px 18px; cursor: pointer; }
+.nav-btn:hover { color: white; background: #ffffff0d; }
+.nav-btn[aria-selected="true"] { color: white; background: #292932; border-color: #ffffff20; }
+[hidden] { display: none !important; }
+.game-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.game-controls .close-btn { padding: 10px 14px; }
+.game-poster-fallback { color: #ddd; font-size: 28px; font-weight: bold; letter-spacing: 2px; text-align: center; padding: 15px; }
+@media (max-width: 600px) { .game-controls .close-btn { padding: 8px; font-size: 12px; } }
 </style>
 </head>
 
@@ -564,6 +574,10 @@ footer strong {
 
 <header>
   <div class="logo">PLANKLMSMOVIES</div>
+  <nav class="site-nav" aria-label="Main navigation" role="tablist">
+    <button type="button" class="nav-btn" id="movies-tab" role="tab" aria-controls="movies-panel" aria-selected="true">Movies</button>
+    <button type="button" class="nav-btn" id="games-tab" role="tab" aria-controls="games-panel" aria-selected="false" tabindex="-1">Games</button>
+  </nav>
 </header>
 
 <!-- =========================================
@@ -571,6 +585,7 @@ footer strong {
      You can change the text below.
      ========================================= -->
 
+<div id="movies-panel" role="tabpanel" aria-labelledby="movies-tab">
 <section class="hero">
 
   <div class="hero-tag">
@@ -604,6 +619,15 @@ footer strong {
   <div class="gallery" id="movie-gallery"></div>
 
 </main>
+</div>
+
+<!-- Games page -->
+<div id="games-panel" role="tabpanel" aria-labelledby="games-tab" hidden>
+  <main class="container">
+    <h2 class="section-title">Games</h2>
+    <div class="gallery" id="game-gallery"></div>
+  </main>
+</div>
 
 <!-- WEBSITE FOOTER -->
 
@@ -661,6 +685,20 @@ footer strong {
     PLANKLMSMOVIES &bull; Cinema Mode
   </div>
 
+</dialog>
+
+<!-- Game player: loads only when Play Game is clicked. -->
+<dialog class="cinema" id="game-player-dialog" aria-labelledby="game-player-title">
+  <div class="cinema-header">
+    <div class="game-controls">
+      <button type="button" class="close-btn" id="close-game">&larr; Back to Games</button>
+      <button type="button" class="close-btn" id="fullscreen-game">Fullscreen</button>
+    </div>
+    <div class="cinema-title" id="game-player-title">Game</div>
+  </div>
+  <div class="player-container" id="game-screen">
+    <iframe id="game-frame" title="Game player" allow="autoplay; fullscreen; gamepad; pointer-lock" allowfullscreen sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-presentation"></iframe>
+  </div>
 </dialog>
 
 <script>
@@ -946,6 +984,132 @@ const movies = [
     image: "PASTE_IMAGE_ADDRESS_HERE"
   }
 
+];
+
+// =============================================
+// ADD OR EDIT YOUR GAMES HERE
+// Unused slots stay hidden until an HTTPS embed URL is added.
+// =============================================
+const games = [
+  {
+    title: "Granny",
+    description: "Escape the house before Granny catches you.",
+    embedLink: "https://www.gameflare.com/embed/granny/",
+    // Paste the Granny thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "horror",
+    genre: "HORROR • SURVIVAL"
+  },
+  {
+    title: "Game 2",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 3",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 4",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 5",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 6",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 7",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 8",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 9",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 10",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 11",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  },
+  {
+    title: "Game 12",
+    description: "",
+    // Paste the game embed URL (not the regular game page).
+    embedLink: "PASTE_GAME_EMBED_LINK_HERE",
+    // Paste the thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE",
+    theme: "default",
+    genre: "GAME"
+  }
 ];
 
 // =============================================
@@ -1326,6 +1490,100 @@ if (visibleMovieCount === 0) {
 
 }
 
+// =============================================
+// GAMES TAB AND PLAYER
+// =============================================
+const tabs = [document.getElementById("movies-tab"), document.getElementById("games-tab")];
+const panels = [document.getElementById("movies-panel"), document.getElementById("games-panel")];
+function selectTab(index) {
+  tabs.forEach((tab, i) => {
+    tab.setAttribute("aria-selected", String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
+    panels[i].hidden = i !== index;
+  });
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener("click", () => selectTab(i));
+  tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - i;
+    selectTab(next);
+    tabs[next].focus();
+  });
+});
+
+const gameGallery = document.getElementById("game-gallery");
+const gameDialog = document.getElementById("game-player-dialog");
+const gameFrame = document.getElementById("game-frame");
+const gameScreen = document.getElementById("game-screen");
+let lastGameButton = null;
+
+function openGame(game, button) {
+  lastGameButton = button;
+  document.getElementById("game-player-title").textContent = game.title;
+  gameFrame.title = game.title + " game";
+  gameFrame.src = game.embedLink;
+  gameDialog.showModal();
+  document.body.classList.add("watching");
+}
+
+document.getElementById("close-game").addEventListener("click", () => gameDialog.close());
+const fullscreenButton = document.getElementById("fullscreen-game");
+if (!gameScreen.requestFullscreen) fullscreenButton.hidden = true;
+fullscreenButton.addEventListener("click", async () => {
+  try { await gameScreen.requestFullscreen(); }
+  catch { /* The viewport-sized game player remains available. */ }
+});
+gameDialog.addEventListener("close", () => {
+  gameFrame.src = "about:blank";
+  document.body.classList.remove("watching");
+  if (lastGameButton) lastGameButton.focus();
+});
+
+function gameFallback(poster, title) {
+  const label = document.createElement("div");
+  label.className = "game-poster-fallback";
+  label.textContent = title;
+  poster.replaceChildren(label);
+}
+
+games.forEach(game => {
+  // Do not render empty game slots.
+  if (!validImageAddress(game.embedLink)) return;
+  const card = document.createElement("article");
+  card.className = "movie-card";
+  card.classList.add(`theme-${allowedThemes.includes(game.theme) ? game.theme : "default"}`);
+  const poster = document.createElement("div");
+  poster.className = "poster";
+  if (validImageAddress(game.image)) {
+    const img = document.createElement("img");
+    img.alt = game.title + " thumbnail";
+    img.loading = "lazy";
+    img.onerror = () => gameFallback(poster, game.title);
+    img.src = game.image;
+    poster.appendChild(img);
+  } else {
+    gameFallback(poster, game.title);
+  }
+  const info = document.createElement("div");
+  info.className = "movie-info";
+  const genre = document.createElement("div");
+  genre.className = "genre";
+  genre.textContent = game.genre || "GAME";
+  const title = document.createElement("h2");
+  title.textContent = game.title;
+  const description = document.createElement("p");
+  description.textContent = game.description;
+  const button = document.createElement("button");
+  button.className = "watch-btn";
+  button.type = "button";
+  button.textContent = "Play Game";
+  button.addEventListener("click", () => openGame(game, button));
+  info.append(genre, title, description, button);
+  card.append(poster, info);
+  gameGallery.appendChild(card);
+});
 </script>
 
 </body>
