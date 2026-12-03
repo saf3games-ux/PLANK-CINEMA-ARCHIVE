@@ -1254,9 +1254,7 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 .movie-drive-btn:hover {background:#ffffff1a;}
 #cinema-drive, #gn-source-link {display:inline-block; text-decoration:none; text-align:center;}
 #cinema .cinema-header {flex-wrap:wrap;}
-#gn-game-message {max-width:550px; padding:28px; color:#ddd; text-align:center; line-height:1.6;}
 #gn-game-frame[hidden] {display:none!important;}
-.gn-availability {font-size:12px; color:#bdbdc9; margin-top:9px;}
 @media(max-width:650px){header{flex-wrap:wrap; gap:10px;} .site-nav{flex-wrap:wrap;}}
 </style>
 </head>
@@ -1316,23 +1314,19 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 </main>
 </div>
 
-<!-- GN-Math: catalogue data only; no remote HTML injection or tab cloaking. -->
+<!-- GN-Math: curated publisher-hosted games only. -->
 <div id="gn-panel" role="tabpanel" aria-labelledby="gn-tab" hidden>
   <main class="container">
     <h2 class="section-title">GN-Math</h2>
-    <p class="section-description">Browse the GN-Math catalogue.</p>
+    <p class="section-description">Play browser games from their original publishers.</p>
     <div class="game-toolbar">
       <input id="gn-search" type="search" placeholder="Search games" aria-label="Search GN-Math games">
       <select id="gn-category" aria-label="Game category"><option value="">All categories</option></select>
-      <select id="gn-sort" aria-label="Sort games"><option value="name">Name (A–Z)</option><option value="new">Newest first</option></select>
-      <button class="watch-btn" id="gn-refresh" type="button">Refresh</button>
+      <select id="gn-sort" aria-label="Sort games"><option value="name">Name (A–Z)</option><option value="reverse">Name (Z–A)</option></select>
     </div>
-    <p id="gn-status" class="gn-notice" role="status">Select this tab to load the catalogue.</p>
-    <h2 id="gn-featured-heading" hidden>Featured</h2>
-    <div class="gallery" id="gn-featured"></div>
-    <h2 id="gn-all-heading" hidden>All games</h2>
+    <p id="gn-status" class="gn-notice" role="status"></p>
     <div class="gallery" id="gn-gallery"></div>
-    <p class="game-source">Catalogue: GN-Math. Games are supplied by third parties and remain subject to their owners’ licenses and hosting restrictions. Use only content you have permission to access.</p>
+    <p class="game-source">Games are supplied by their original publishers. Embedded playback depends on browser and publisher support.</p>
   </main>
 </div>
 
@@ -1403,10 +1397,9 @@ header { display: flex; align-items: center; justify-content: space-between; fle
     <a class="close-btn" id="gn-source-link" target="_blank" rel="noopener noreferrer" hidden>Open game website</a>
   </div>
   <div class="player-container">
-    <p id="gn-game-message" role="status" hidden></p>
     <iframe id="gn-game-frame" title="GN-Math game" sandbox="allow-scripts allow-forms allow-pointer-lock" allow="fullscreen; gamepad; autoplay" allowfullscreen referrerpolicy="no-referrer" hidden></iframe>
   </div>
-  <div class="cinema-footer">Only properly hosted game pages support playback. Some third-party games do not allow embedding.</div>
+  <div class="cinema-footer">If a game does not load, use Open game website to check the publisher’s page. Browser and network restrictions still apply.</div>
 </dialog>
 
 <script>
@@ -2098,108 +2091,56 @@ tabs.forEach((tab, i) => {
   });
 });
 
-// GN-Math catalogue interface. Source: catalogue endpoints in supplied HTML.
-// Remote HTML is never fetched and written into this site's document.
+// GN-Math: show only curated publisher-hosted games.
 (() => {
-  const panel = document.getElementById('gn-panel');
   const status = document.getElementById('gn-status');
   const search = document.getElementById('gn-search');
   const category = document.getElementById('gn-category');
   const sort = document.getElementById('gn-sort');
-  const refresh = document.getElementById('gn-refresh');
   const grid = document.getElementById('gn-gallery');
-  const featured = document.getElementById('gn-featured');
   const dialog = document.getElementById('gn-game-dialog');
   const frame = document.getElementById('gn-game-frame');
-  const message = document.getElementById('gn-game-message');
   const sourceLink = document.getElementById('gn-source-link');
-  const fullscreen = document.getElementById('gn-fullscreen');
-  // Add verified, authorized game hosting URLs here, keyed by catalogue ID.
-  // The catalogue itself contains raw source files, not playable webpages.
-  const approvedGamePages = Object.freeze({});
-  function playablePage(game) {
-    const approved = approvedGamePages[String(game.id)];
-    if (typeof approved === 'string') {
-      try {
-        const url = new URL(approved, location.origin);
-        if (url.protocol === 'https:' && !url.username && !url.password) return url;
-      } catch {}
-    }
-    const url = game.url;
-    // Do not treat a source-code CDN or repository URL as a playable website.
-    if (['cdn.jsdelivr.net','raw.githubusercontent.com','github.com','raw.githack.com','rawcdn.githack.com'].includes(url.hostname)) return null;
-    return url;
-  }
-  const catalogueURL = 'https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json';
-  const coverURL = 'https://cdn.jsdelivr.net/gh/freebuisness/covers@main';
-  const htmlURL = 'https://cdn.jsdelivr.net/gh/freebuisness/html@main';
-  let entries = [], loading = false, loaded = false, lastButton;
-  function safeURL(value) {
-    if (typeof value !== 'string') return null;
-    try {
-      const url = new URL(value.replaceAll('{COVER_URL}', coverURL).replaceAll('{HTML_URL}', htmlURL));
-      return url.protocol === 'https:' && !url.username && !url.password && url.origin !== location.origin ? url : null;
-    } catch { return null; }
-  }
+  const games = Object.freeze([
+    {name:'2048', page:'https://gabrielecirulli.github.io/2048/', tags:['Puzzle']},
+    {name:'A Dark Room', page:'https://adarkroom.doublespeakgames.com/', tags:['Adventure']},
+    {name:'0h h1', page:'https://0hh1.com/', tags:['Puzzle']},
+    {name:'0h n0', page:'https://0hn0.com/', tags:['Puzzle']},
+    {name:'Cookie Clicker', page:'https://orteil.dashnet.org/cookieclicker/', tags:['Idle']}
+  ]);
+  let lastButton;
   function card(game) {
     const article = document.createElement('article'); article.className = 'movie-card';
     const poster = document.createElement('div'); poster.className = 'poster';
-    const fallback = () => { const label = document.createElement('div'); label.className='game-poster-fallback'; label.textContent=game.name; poster.replaceChildren(label); };
-    if (game.cover) { const img = document.createElement('img'); img.alt=game.name; img.loading='lazy'; img.referrerPolicy='no-referrer'; img.onerror=fallback; img.src=game.cover.href; poster.append(img); } else fallback();
+    const label = document.createElement('div'); label.className='game-poster-fallback'; label.textContent=game.name; poster.append(label);
     const info = document.createElement('div'); info.className='movie-info';
-    const genre = document.createElement('div'); genre.className='genre'; genre.textContent=game.tags.join(' • ') || 'Game';
+    const genre = document.createElement('div'); genre.className='genre'; genre.textContent=game.tags.join(' • ');
     const title = document.createElement('h2'); title.textContent=game.name;
     const button = document.createElement('button'); button.type='button'; button.className='watch-btn'; button.textContent='Play Game';
-    const page = playablePage(game);
-    if (!page) button.textContent = 'Playback unavailable';
     button.addEventListener('click', () => {
-      lastButton=button; document.getElementById('gn-game-title').textContent=game.name;
-      frame.title=game.name; dialog.showModal(); document.body.classList.add('watching');
-      frame.hidden=!page; message.hidden=!!page; fullscreen.hidden=!page; sourceLink.hidden=!page;
-      if (page) {
-        sourceLink.href=page.href;
-        frame.src=page.href;
-      } else {
-        sourceLink.removeAttribute('href');
-        message.textContent='This catalogue entry points to a source file, not a playable web page. An authorized game build hosted as a normal HTML webpage is needed before it can be played here.';
-      }
+      lastButton=button;
+      document.getElementById('gn-game-title').textContent=game.name;
+      frame.title=game.name;
+      frame.setAttribute('sandbox','allow-scripts allow-forms allow-pointer-lock allow-same-origin');
+      sourceLink.href=game.page; sourceLink.hidden=false;
+      frame.hidden=false; frame.src=game.page;
+      dialog.showModal(); document.body.classList.add('watching');
     });
-    info.append(genre,title,button);
-    if (!page) { const hint=document.createElement('p'); hint.className='gn-availability'; hint.textContent='Game hosting required'; info.append(hint); }
-    article.append(poster,info); return article;
+    info.append(genre,title,button); article.append(poster,info); return article;
   }
   function render() {
-    if (!loaded) return;
     const query=search.value.trim().toLowerCase();
-    const results=entries.filter(g=>g.name.toLowerCase().includes(query)&&(!category.value||g.tags.includes(category.value)));
-    results.sort(sort.value==='new' ? (a,b)=>b.id-a.id : (a,b)=>a.name.localeCompare(b.name));
-    const picks=!query&&!category.value?results.filter(g=>g.featured):[];
-    featured.replaceChildren(...picks.map(card));
-    document.getElementById('gn-featured-heading').hidden=!picks.length;
-    document.getElementById('gn-all-heading').hidden=false;
+    const results=games.filter(g=>g.name.toLowerCase().includes(query)&&(!category.value||g.tags.includes(category.value)));
+    results.sort((a,b)=>(sort.value==='reverse'?-1:1)*a.name.localeCompare(b.name));
     grid.replaceChildren(...results.map(card));
     status.textContent=results.length ? `${results.length} games found` : 'No matching games.';
   }
-  async function load() {
-    if (loading) return;
-    loading=true; refresh.disabled=true; status.textContent='Loading GN-Math catalogue…';
-    try {
-      const response=await fetch(catalogueURL, {credentials:'omit', referrerPolicy:'no-referrer'});
-      if (!response.ok) throw new Error('HTTP '+response.status);
-      const data=await response.json();
-      if (!Array.isArray(data)) throw new Error('Invalid catalogue format');
-      entries=data.filter(g=>g&&typeof g.name==='string'&&Number(g.id)>=0).map(g=>({name:g.name,id:Number(g.id),url:safeURL(g.url),cover:safeURL(g.cover),tags:Array.isArray(g.special)?g.special.filter(t=>typeof t==='string'):[],featured:g.featured===true})).filter(g=>g.url&&!['discord.gg','discord.com'].includes(g.url.hostname));
-      category.replaceChildren(new Option('All categories',''));
-      [...new Set(entries.flatMap(g=>g.tags))].sort().forEach(t=>category.append(new Option(t,t)));
-      loaded=true; render();
-    } catch (error) { status.textContent='Could not load the external catalogue. Check your connection and try Refresh.'; }
-    finally { loading=false; refresh.disabled=false; }
-  }
-  new MutationObserver(()=>{if(!panel.hidden&&!loaded&&!loading)load();}).observe(panel,{attributes:true,attributeFilter:['hidden']});
-  refresh.addEventListener('click',load); search.addEventListener('input',render); category.addEventListener('change',render); sort.addEventListener('change',render);
+  [...new Set(games.flatMap(g=>g.tags))].sort().forEach(t=>category.append(new Option(t,t)));
+  search.addEventListener('input',render); category.addEventListener('change',render); sort.addEventListener('change',render);
   document.getElementById('gn-close').addEventListener('click',()=>dialog.close());
   document.getElementById('gn-fullscreen').addEventListener('click',()=>{ if(frame.requestFullscreen) frame.requestFullscreen().catch(()=>{}); });
-  dialog.addEventListener('close',()=>{frame.src='about:blank';frame.hidden=true;message.hidden=true;sourceLink.hidden=true;sourceLink.removeAttribute('href');document.body.classList.remove('watching');if(lastButton)lastButton.focus();});
+  dialog.addEventListener('close',()=>{frame.src='about:blank';frame.hidden=true;sourceLink.hidden=true;sourceLink.removeAttribute('href');document.body.classList.remove('watching');if(lastButton)lastButton.focus();});
+  render();
 })();
 
 </script>
