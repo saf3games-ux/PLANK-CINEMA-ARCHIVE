@@ -1306,7 +1306,7 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 <div id="games-panel" role="tabpanel" aria-labelledby="games-tab" hidden>
   <main class="container">
     <h2 class="section-title">Games</h2>
-    <p class="section-description">Choose a game to open its original website in a new tab.</p>
+    <p class="section-description">Choose a game to play. Games hosted elsewhere open in a new tab.</p>
     <div class="game-toolbar">
       <input id="game-search" type="search" placeholder="Search games" aria-label="Search games">
       <select id="game-category" aria-label="Game category"><option value="">All categories</option></select>
@@ -1373,6 +1373,17 @@ header { display: flex; align-items: center; justify-content: space-between; fle
     PLANKLMSMOVIES &bull; Cinema Mode
   </div>
 
+</dialog>
+
+<!-- Player for game pages hosted on this website. -->
+<dialog class="cinema" id="local-game-dialog" aria-labelledby="local-game-title">
+  <div class="cinema-header">
+    <button type="button" class="close-btn" id="close-local-game">&larr; Back to Games</button>
+    <div class="cinema-title" id="local-game-title">Game</div>
+  </div>
+  <div class="player-container">
+    <iframe id="local-game-frame" title="Game player" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
+  </div>
 </dialog>
 
 <script>
@@ -1665,10 +1676,18 @@ const movies = [
 // Unused slots stay hidden until an HTTPS embed URL is added.
 // =============================================
 // Game catalogue adapted from UseInterstellar/Interstellar (AGPL-3.0).
-// Direct game websites only. No proxies or external game iframes.
+// Local game pages open in the game player; external games open in a new tab.
 // Add a game by entering a title, category, HTTPS link and optional HTTPS image.
 // Empty links are hidden automatically. The thumbnail keys refer to inline images below.
 const games = [
+  {
+    title: "Granny",
+    category: "Horror",
+    // This is the game page already deployed on your website.
+    link: "/games/granny/",
+    // Optional: paste a permitted thumbnail image address here.
+    image: "PASTE_IMAGE_ADDRESS_HERE"
+  },
   {
     "title": "Swordbattle.io",
     "category": "Arcade",
@@ -2510,7 +2529,33 @@ const gameGallery = document.getElementById("game-gallery");
 const gameSearch = document.getElementById("game-search");
 const gameCategory = document.getElementById("game-category");
 const gameCount = document.getElementById("game-count");
-const activeGames = games.filter(game => validImageAddress(game.link));
+// Local game pages are ordinary pages on this website.
+function localGameURL(link) {
+  if (typeof link !== "string" || !link.startsWith("/games/")) return null;
+  const url = new URL(link, window.location.href);
+  return url.origin === window.location.origin && url.pathname.startsWith("/games/") ? url : null;
+}
+const activeGames = games.filter(game => localGameURL(game.link) || validImageAddress(game.link));
+
+const localGameDialog = document.getElementById("local-game-dialog");
+const localGameFrame = document.getElementById("local-game-frame");
+let previousGameButton = null;
+function playLocalGame(game, button) {
+  const url = localGameURL(game.link);
+  if (!url) return;
+  previousGameButton = button;
+  document.getElementById("local-game-title").textContent = game.title;
+  localGameFrame.title = game.title;
+  localGameDialog.showModal();
+  document.body.classList.add("watching");
+  localGameFrame.src = url.href;
+}
+document.getElementById("close-local-game").addEventListener("click", () => localGameDialog.close());
+localGameDialog.addEventListener("close", () => {
+  localGameFrame.src = "about:blank";
+  document.body.classList.remove("watching");
+  if (previousGameButton) previousGameButton.focus();
+});
 
 [...new Set(activeGames.map(game => game.category))].sort().forEach(category => {
   const option = document.createElement("option");
@@ -2558,8 +2603,15 @@ function renderGames() {
     button.className = "watch-btn";
     button.textContent = "Play Game";
     button.href = game.link;
-    button.target = "_blank";
-    button.rel = "noopener noreferrer";
+    if (localGameURL(game.link)) {
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        playLocalGame(game, button);
+      });
+    } else {
+      button.target = "_blank";
+      button.rel = "noopener noreferrer";
+    }
     info.append(genre, title, button);
     card.append(poster, info);
     gameGallery.appendChild(card);
