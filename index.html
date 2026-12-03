@@ -1250,6 +1250,13 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 #gn-game-dialog iframe {width:100%; height:100%; border:0;}
 #gn-game-dialog .cinema-header {flex-wrap:wrap; gap:8px;}
 #gn-game-dialog .close-btn {white-space:nowrap;}
+.movie-drive-btn {display:block; margin-top:9px; padding:12px 10px; border:1px solid #ffffff55; border-radius:10px; background:#00000022; color:white; font-weight:700; text-align:center; text-decoration:none;}
+.movie-drive-btn:hover {background:#ffffff1a;}
+#cinema-drive, #gn-source-link {display:inline-block; text-decoration:none; text-align:center;}
+#cinema .cinema-header {flex-wrap:wrap;}
+#gn-game-message {max-width:550px; padding:28px; color:#ddd; text-align:center; line-height:1.6;}
+#gn-game-frame[hidden] {display:none!important;}
+.gn-availability {font-size:12px; color:#bdbdc9; margin-top:9px;}
 @media(max-width:650px){header{flex-wrap:wrap; gap:10px;} .site-nav{flex-wrap:wrap;}}
 </style>
 </head>
@@ -1367,6 +1374,7 @@ header { display: flex; align-items: center; justify-content: space-between; fle
     <div class="cinema-title" id="cinema-title">
       Movie
     </div>
+    <a class="close-btn" id="cinema-drive" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
 
   </div>
 
@@ -1392,11 +1400,13 @@ header { display: flex; align-items: center; justify-content: space-between; fle
     <button type="button" class="close-btn" id="gn-close">&larr; Back to GN-Math</button>
     <div class="cinema-title" id="gn-game-title">Game</div>
     <button type="button" class="close-btn" id="gn-fullscreen">Fullscreen</button>
+    <a class="close-btn" id="gn-source-link" target="_blank" rel="noopener noreferrer" hidden>Open game website</a>
   </div>
   <div class="player-container">
-    <iframe id="gn-game-frame" title="GN-Math game" sandbox="allow-scripts allow-forms allow-pointer-lock" allow="fullscreen; gamepad; autoplay" allowfullscreen referrerpolicy="no-referrer"></iframe>
+    <p id="gn-game-message" role="status" hidden></p>
+    <iframe id="gn-game-frame" title="GN-Math game" sandbox="allow-scripts allow-forms allow-pointer-lock" allow="fullscreen; gamepad; autoplay" allowfullscreen referrerpolicy="no-referrer" hidden></iframe>
   </div>
-  <div class="cinema-footer">Some third-party games do not support embedded playback.</div>
+  <div class="cinema-footer">Only properly hosted game pages support playback. Some third-party games do not allow embedding.</div>
 </dialog>
 
 <script>
@@ -1893,6 +1903,7 @@ function openMovie(movie, button) {
   cinemaTitle.textContent = movie.title;
 
   player.title = movie.title + " video player";
+  document.getElementById("cinema-drive").href = movie.driveLink;
 
   const previewURL = new URL(
     `https://drive.google.com/file/d/${fileId}/preview`
@@ -2028,14 +2039,16 @@ movies.forEach(movie => {
 
   });
 
-  // Assemble the complete movie card.
+  // Open the original Drive file directly if the embedded player fails.
+  const driveButton = document.createElement("a");
+  driveButton.className = "movie-drive-btn";
+  driveButton.textContent = "Open in Google Drive";
+  driveButton.href = movie.driveLink;
+  driveButton.target = "_blank";
+  driveButton.rel = "noopener noreferrer";
 
-  info.append(
-    genre,
-    title,
-    description,
-    button
-  );
+  // Assemble the complete movie card.
+  info.append(genre, title, description, button, driveButton);
 
   card.append(
     poster,
@@ -2098,6 +2111,25 @@ tabs.forEach((tab, i) => {
   const featured = document.getElementById('gn-featured');
   const dialog = document.getElementById('gn-game-dialog');
   const frame = document.getElementById('gn-game-frame');
+  const message = document.getElementById('gn-game-message');
+  const sourceLink = document.getElementById('gn-source-link');
+  const fullscreen = document.getElementById('gn-fullscreen');
+  // Add verified, authorized game hosting URLs here, keyed by catalogue ID.
+  // The catalogue itself contains raw source files, not playable webpages.
+  const approvedGamePages = Object.freeze({});
+  function playablePage(game) {
+    const approved = approvedGamePages[String(game.id)];
+    if (typeof approved === 'string') {
+      try {
+        const url = new URL(approved, location.origin);
+        if (url.protocol === 'https:' && !url.username && !url.password) return url;
+      } catch {}
+    }
+    const url = game.url;
+    // Do not treat a source-code CDN or repository URL as a playable website.
+    if (['cdn.jsdelivr.net','raw.githubusercontent.com','github.com','raw.githack.com','rawcdn.githack.com'].includes(url.hostname)) return null;
+    return url;
+  }
   const catalogueURL = 'https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json';
   const coverURL = 'https://cdn.jsdelivr.net/gh/freebuisness/covers@main';
   const htmlURL = 'https://cdn.jsdelivr.net/gh/freebuisness/html@main';
@@ -2118,12 +2150,23 @@ tabs.forEach((tab, i) => {
     const genre = document.createElement('div'); genre.className='genre'; genre.textContent=game.tags.join(' • ') || 'Game';
     const title = document.createElement('h2'); title.textContent=game.name;
     const button = document.createElement('button'); button.type='button'; button.className='watch-btn'; button.textContent='Play Game';
+    const page = playablePage(game);
+    if (!page) button.textContent = 'Playback unavailable';
     button.addEventListener('click', () => {
       lastButton=button; document.getElementById('gn-game-title').textContent=game.name;
       frame.title=game.name; dialog.showModal(); document.body.classList.add('watching');
-      frame.src=game.url.href;
+      frame.hidden=!page; message.hidden=!!page; fullscreen.hidden=!page; sourceLink.hidden=!page;
+      if (page) {
+        sourceLink.href=page.href;
+        frame.src=page.href;
+      } else {
+        sourceLink.removeAttribute('href');
+        message.textContent='This catalogue entry points to a source file, not a playable web page. An authorized game build hosted as a normal HTML webpage is needed before it can be played here.';
+      }
     });
-    info.append(genre,title,button); article.append(poster,info); return article;
+    info.append(genre,title,button);
+    if (!page) { const hint=document.createElement('p'); hint.className='gn-availability'; hint.textContent='Game hosting required'; info.append(hint); }
+    article.append(poster,info); return article;
   }
   function render() {
     if (!loaded) return;
@@ -2156,7 +2199,7 @@ tabs.forEach((tab, i) => {
   refresh.addEventListener('click',load); search.addEventListener('input',render); category.addEventListener('change',render); sort.addEventListener('change',render);
   document.getElementById('gn-close').addEventListener('click',()=>dialog.close());
   document.getElementById('gn-fullscreen').addEventListener('click',()=>{ if(frame.requestFullscreen) frame.requestFullscreen().catch(()=>{}); });
-  dialog.addEventListener('close',()=>{frame.src='about:blank';document.body.classList.remove('watching');if(lastButton)lastButton.focus();});
+  dialog.addEventListener('close',()=>{frame.src='about:blank';frame.hidden=true;message.hidden=true;sourceLink.hidden=true;sourceLink.removeAttribute('href');document.body.classList.remove('watching');if(lastButton)lastButton.focus();});
 })();
 
 </script>
