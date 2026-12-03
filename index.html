@@ -1238,7 +1238,7 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 .game-source {font-size:12px; color:#aaa; margin-top:26px; line-height:1.6;}
 .game-source a {color:#ddd;}
 
-/* Separate GN-Math catalogue section */
+/* Separate Games catalogue section */
 #gn-panel .game-toolbar {display:flex; flex-wrap:wrap; gap:12px; margin:20px 0;}
 #gn-panel .poster {background:#191923; aspect-ratio:1; height:auto;}
 #gn-panel .poster img {width:100%; height:100%; object-fit:contain;}
@@ -1256,6 +1256,18 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 #cinema .cinema-header {flex-wrap:wrap;}
 #gn-game-frame[hidden] {display:none!important;}
 @media(max-width:650px){header{flex-wrap:wrap; gap:10px;} .site-nav{flex-wrap:wrap;}}
+
+#gn-panel .gallery{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));}
+#gn-panel .poster{aspect-ratio:16/10;min-height:0;}
+#gn-panel .poster img{object-fit:contain;}
+#gn-panel .game-poster-fallback{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 20%,#392b65,transparent 65%),linear-gradient(135deg,#102035,#202537);font-size:22px;letter-spacing:0;}
+#gn-panel .game-source a{color:#c8b6ff;}
+#gn-panel .game-toolbar input,#gn-panel .game-toolbar select{min-width:0;max-width:100%;}
+#gn-game-dialog .cinema-footer{overflow-wrap:anywhere;}
+#gn-game-dialog .cinema-footer a{color:white;}
+#gn-game-dialog .player-container{display:flex;align-items:center;justify-content:center;}
+#gn-game-frame.portrait{max-width:520px;}
+#movies-panel .poster img{object-fit:contain;background:#101016;}
 </style>
 </head>
 
@@ -1269,7 +1281,7 @@ header { display: flex; align-items: center; justify-content: space-between; fle
   <div class="logo">PLANKLMSMOVIES</div>
   <nav class="site-nav" aria-label="Main navigation" role="tablist">
     <button type="button" class="nav-btn" id="movies-tab" role="tab" aria-controls="movies-panel" aria-selected="true">Movies</button>
-    <button type="button" class="nav-btn" id="gn-tab" role="tab" aria-controls="gn-panel" aria-selected="false" tabindex="-1">GN-Math</button>
+    <button type="button" class="nav-btn" id="gn-tab" role="tab" aria-controls="gn-panel" aria-selected="false" tabindex="-1">Games</button>
   </nav>
 </header>
 
@@ -1314,19 +1326,20 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 </main>
 </div>
 
-<!-- GN-Math: curated publisher-hosted games only. -->
+<!-- Games: curated publisher-hosted games only. -->
 <div id="gn-panel" role="tabpanel" aria-labelledby="gn-tab" hidden>
   <main class="container">
-    <h2 class="section-title">GN-Math</h2>
-    <p class="section-description">Play browser games from their original publishers.</p>
+    <h2 class="section-title">Games</h2>
+    <p class="section-description">Browse racing, action, sports, puzzles and more.</p>
     <div class="game-toolbar">
-      <input id="gn-search" type="search" placeholder="Search games" aria-label="Search GN-Math games">
+      <input id="gn-search" type="search" placeholder="Search games" aria-label="Search Games games">
       <select id="gn-category" aria-label="Game category"><option value="">All categories</option></select>
       <select id="gn-sort" aria-label="Sort games"><option value="name">Name (A–Z)</option><option value="reverse">Name (Z–A)</option></select>
     </div>
+    <button type="button" class="close-btn" id="refresh-games">Refresh catalogue</button>
     <p id="gn-status" class="gn-notice" role="status"></p>
     <div class="gallery" id="gn-gallery"></div>
-    <p class="game-source">Games are supplied by their original publishers. Embedded playback depends on browser and publisher support.</p>
+    <p class="game-source">Games supplied by <a href="https://catalog.playkovo.com/" target="_blank" rel="noopener noreferrer">PlayKovo</a> and <a href="https://www.uploadarcade.com/embeddable-games" target="_blank" rel="noopener noreferrer">Upload Arcade</a>. Games and artwork belong to their respective creators. Only play where permitted.</p>
   </main>
 </div>
 
@@ -1391,15 +1404,15 @@ header { display: flex; align-items: center; justify-content: space-between; fle
 
 <dialog class="cinema" id="gn-game-dialog" aria-labelledby="gn-game-title">
   <div class="cinema-header">
-    <button type="button" class="close-btn" id="gn-close">&larr; Back to GN-Math</button>
+    <button type="button" class="close-btn" id="gn-close">&larr; Back to Games</button>
     <div class="cinema-title" id="gn-game-title">Game</div>
     <button type="button" class="close-btn" id="gn-fullscreen">Fullscreen</button>
     <a class="close-btn" id="gn-source-link" target="_blank" rel="noopener noreferrer" hidden>Open game website</a>
   </div>
   <div class="player-container">
-    <iframe id="gn-game-frame" title="GN-Math game" sandbox="allow-scripts allow-forms allow-pointer-lock" allow="fullscreen; gamepad; autoplay" allowfullscreen referrerpolicy="no-referrer" hidden></iframe>
+    <iframe id="gn-game-frame" title="Games game" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen hidden></iframe>
   </div>
-  <div class="cinema-footer">If a game does not load, use Open game website to check the publisher’s page. Browser and network restrictions still apply.</div>
+  <div class="cinema-footer"><span id="game-credit">Game supplied by its publisher.</span> If a game does not load, the publisher or network may be unavailable.</div>
 </dialog>
 
 <script>
@@ -1445,8 +1458,8 @@ const movies = [
 
   // =========================================
   // MOVIE 1 - SPOODER-MAN
-  // Keep the original black spider emblem.
-  // No image address is needed for this movie.
+  // Movie poster: replace with artwork you have permission to use.
+  // Artwork reference from Sony Pictures promotional site.
   // =========================================
 
   {
@@ -1460,7 +1473,7 @@ const movies = [
 
     genre: "SUPERHERO • COMEDY",
 
-    icon: "spider"
+    image: "https://spidermanbrandnewday.co.nz/images/spidermanbrandnewday_hoodieposter.jpg"
   },
 
   // =========================================
@@ -1480,7 +1493,7 @@ const movies = [
 
     // PASTE AVOONGERS IMAGE ADDRESS BELOW
 
-    image: "https://images.ctfassets.net/3sjsytt3tkv5/48dw0Wqg1t7RMqLrtodjqL/d72b35dae2516fa64803f4de2ab8e30f/Avengers-_Endgame_-_Header_Image.jpeg"
+    image: "https://filmartgallery.com/cdn/shop/files/Avengers-Endgame-Official-Movie-Poster-Vintage-Movie-Poster-Original-1-Sheet-27x41.jpg?v=1705114982"
   },
 
   // =========================================
@@ -1500,7 +1513,7 @@ const movies = [
 
     // PASTE APOLLO IMAGE ADDRESS BELOW
 
-    image: "https://m.media-amazon.com/images/M/MV5BMTYxMTMzMTgzOV5BMl5BanBnXkFtZTcwODY5MjA0NQ@@._V1_.jpg"
+    image: "https://artofthemovies.co.uk/cdn/shop/files/apollo-13_q9oy2ky1.jpg?v=1759856302"
   },
 
   // =========================================
@@ -1520,7 +1533,7 @@ const movies = [
 
     // PASTE MARY HAILL IMAGE ADDRESS BELOW
 
-    image: "https://thetacomaledger.com/wp-content/uploads/2026/03/phm-poster.jpg"
+    image: "https://m.media-amazon.com/images/M/MV5BNTkwNzJiYTctNzI3NC00NjE1LTlhYjktY2Q5MTdmMWFmNzcxXkEyXkFqcGc%40._V1_QL75_UX5530_.jpg"
   },
 
   // =========================================
@@ -2091,58 +2104,50 @@ tabs.forEach((tab, i) => {
   });
 });
 
-// GN-Math: show only curated publisher-hosted games.
+// Publisher-supported embeds only. No remote source execution or proxy.
 (() => {
-  const status = document.getElementById('gn-status');
-  const search = document.getElementById('gn-search');
-  const category = document.getElementById('gn-category');
-  const sort = document.getElementById('gn-sort');
-  const grid = document.getElementById('gn-gallery');
-  const dialog = document.getElementById('gn-game-dialog');
-  const frame = document.getElementById('gn-game-frame');
-  const sourceLink = document.getElementById('gn-source-link');
-  const games = Object.freeze([
-    {name:'2048', page:'https://gabrielecirulli.github.io/2048/', tags:['Puzzle']},
-    {name:'A Dark Room', page:'https://adarkroom.doublespeakgames.com/', tags:['Adventure']},
-    {name:'0h h1', page:'https://0hh1.com/', tags:['Puzzle']},
-    {name:'0h n0', page:'https://0hn0.com/', tags:['Puzzle']},
-    {name:'Cookie Clicker', page:'https://orteil.dashnet.org/cookieclicker/', tags:['Idle']}
-  ]);
-  let lastButton;
-  function card(game) {
-    const article = document.createElement('article'); article.className = 'movie-card';
-    const poster = document.createElement('div'); poster.className = 'poster';
-    const label = document.createElement('div'); label.className='game-poster-fallback'; label.textContent=game.name; poster.append(label);
-    const info = document.createElement('div'); info.className='movie-info';
-    const genre = document.createElement('div'); genre.className='genre'; genre.textContent=game.tags.join(' • ');
-    const title = document.createElement('h2'); title.textContent=game.name;
-    const button = document.createElement('button'); button.type='button'; button.className='watch-btn'; button.textContent='Play Game';
-    button.addEventListener('click', () => {
-      lastButton=button;
-      document.getElementById('gn-game-title').textContent=game.name;
-      frame.title=game.name;
-      frame.setAttribute('sandbox','allow-scripts allow-forms allow-pointer-lock allow-same-origin');
-      sourceLink.href=game.page; sourceLink.hidden=false;
-      frame.hidden=false; frame.src=game.page;
-      dialog.showModal(); document.body.classList.add('watching');
-    });
-    info.append(genre,title,button); article.append(poster,info); return article;
+  const $=id=>document.getElementById(id);
+  const status=$('gn-status'), search=$('gn-search'), category=$('gn-category'), sort=$('gn-sort'), grid=$('gn-gallery'), dialog=$('gn-game-dialog'), frame=$('gn-game-frame'), sourceLink=$('gn-source-link');
+  const fallback=[
+    ['Orbit Brake','orbit-brake','Arcade'],['Parcel Panic','parcel-panic','Arcade'],['Lantern Lines','lantern-lines','Puzzle'],['Cloud Courier','cloud-courier','Arcade'],['Pocket Reactor','pocket-reactor','Strategy'],['Signal Garden','signal-garden','Puzzle'],['Tiny Turrets','tiny-turrets','Strategy'],['Color Relay','color-relay','Arcade'],['Codebreaker','codebreaker','Puzzle'],['Slide Fifteen','slide-fifteen','Puzzle'],['Lamp Grid','lamp-grid','Puzzle'],['Flip Pairs','flip-pairs','Puzzle']
+  ].map(([name,slug,tag])=>({name, tags:[tag], page:'https://www.uploadarcade.com/embed/'+slug, source:'https://www.uploadarcade.com/games/'+slug, provider:'Upload Arcade', image:'', orientation:'landscape'}));
+  let games=[...fallback], lastButton, loaded=false, loading=false, message='';
+  function safeURL(value, allowed, pathPrefix='') {
+    try {const u=new URL(value);return u.protocol==='https:'&&allowed.includes(u.hostname)&&(!pathPrefix||u.pathname.startsWith(pathPrefix))?u.href:'';}catch{return '';}
   }
-  function render() {
-    const query=search.value.trim().toLowerCase();
-    const results=games.filter(g=>g.name.toLowerCase().includes(query)&&(!category.value||g.tags.includes(category.value)));
-    results.sort((a,b)=>(sort.value==='reverse'?-1:1)*a.name.localeCompare(b.name));
-    grid.replaceChildren(...results.map(card));
-    status.textContent=results.length ? `${results.length} games found` : 'No matching games.';
+  function normalize(g){
+    if(!g||typeof g.title!=='string')return null;
+    const page=safeURL(g.embedUrl,['playkovo.com'],'/embed/'); if(!page)return null;
+    const image=safeURL(g.coverUrl,['assets.playkovo.com'])||safeURL(g.thumbnailUrl,['assets.playkovo.com']);
+    return {name:g.title, tags:Array.isArray(g.categories)?g.categories.filter(x=>typeof x==='string').map(x=>x.replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase())):[], page, source:safeURL(g.gameUrl,['playkovo.com'])||page, provider:'PlayKovo', image, orientation:g.screenOrientation, device:g.deviceSupport};
   }
-  [...new Set(games.flatMap(g=>g.tags))].sort().forEach(t=>category.append(new Option(t,t)));
-  search.addEventListener('input',render); category.addEventListener('change',render); sort.addEventListener('change',render);
-  document.getElementById('gn-close').addEventListener('click',()=>dialog.close());
-  document.getElementById('gn-fullscreen').addEventListener('click',()=>{ if(frame.requestFullscreen) frame.requestFullscreen().catch(()=>{}); });
+  function openGame(game,button){
+    lastButton=button; $('gn-game-title').textContent=game.name;
+    frame.title=game.name; frame.classList.toggle('portrait',game.orientation==='portrait');
+    sourceLink.href=game.source; sourceLink.hidden=false;
+    const credit=$('game-credit'); credit.replaceChildren(document.createTextNode('Game supplied by '));
+    const link=document.createElement('a');link.href=game.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=game.provider;credit.append(link,document.createTextNode('.'));
+    frame.hidden=false;frame.src=game.page;dialog.showModal();document.body.classList.add('watching');
+  }
+  function card(game){
+    const article=document.createElement('article');article.className='movie-card';
+    const poster=document.createElement('div');poster.className='poster';
+    const label=document.createElement('div');label.className='game-poster-fallback';label.textContent=game.name;
+    if(game.image){const img=document.createElement('img');img.src=game.image;img.alt=game.name+' cover';img.loading='lazy';img.onerror=()=>poster.replaceChildren(label);poster.append(img);}else poster.append(label);
+    const info=document.createElement('div');info.className='movie-info';
+    const genre=document.createElement('div');genre.className='genre';genre.textContent=game.tags.join(' • ')||'Browser game';
+    const title=document.createElement('h2');title.textContent=game.name;
+    const button=document.createElement('button');button.type='button';button.className='watch-btn';button.textContent='Play Game';button.addEventListener('click',()=>openGame(game,button));
+    info.append(genre,title,button);article.append(poster,info);return article;
+  }
+  function categories(){const prev=category.value;category.replaceChildren(new Option('All categories',''));[...new Set(games.flatMap(g=>g.tags))].sort().forEach(t=>category.append(new Option(t,t)));if([...category.options].some(o=>o.value===prev))category.value=prev;}
+  function render(){const q=search.value.trim().toLowerCase();const results=games.filter(g=>g.name.toLowerCase().includes(q)&&(!category.value||g.tags.includes(category.value)));results.sort((a,b)=>(sort.value==='reverse'?-1:1)*a.name.localeCompare(b.name));grid.replaceChildren(...results.map(card));status.textContent=`${results.length} games${message?' — '+message:''}`;}
+  async function load(){if(loading)return;loading=true;message='Loading publisher catalogue…';render();const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),12000);try{const res=await fetch('https://playkovo.com/api/embed-games?format=json',{signal:ctrl.signal});if(!res.ok)throw Error('Catalogue unavailable');const data=await res.json();if(!Array.isArray(data.games))throw Error('Invalid catalogue');const live=data.games.map(normalize).filter(Boolean);if(!live.length)throw Error('No compatible games');games=live;loaded=true;message='';}catch(e){message=loaded?'Refresh failed; showing the last loaded catalogue.':'Publisher catalogue unavailable. Showing the backup games.';}finally{clearTimeout(timer);loading=false;categories();render();}}
+  search.addEventListener('input',render);category.addEventListener('change',render);sort.addEventListener('change',render);$('refresh-games').addEventListener('click',load);$('gn-tab').addEventListener('click',()=>{if(!loaded)load();});
+  $('gn-close').addEventListener('click',()=>dialog.close());$('gn-fullscreen').addEventListener('click',()=>{if(frame.requestFullscreen)frame.requestFullscreen().catch(()=>{status.textContent='Fullscreen not supported by this browser.';});else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen();});
   dialog.addEventListener('close',()=>{frame.src='about:blank';frame.hidden=true;sourceLink.hidden=true;sourceLink.removeAttribute('href');document.body.classList.remove('watching');if(lastButton)lastButton.focus();});
-  render();
+  categories();render();
 })();
-
 </script>
 
 </body>
